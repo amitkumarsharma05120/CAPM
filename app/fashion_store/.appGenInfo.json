@@ -1,0 +1,32 @@
+{
+  "generationParameters": {
+    "generationDate": "Mon Apr 13 2026 14:49:51 GMT+0000 (Coordinated Universal Time)",
+    "generatorPlatform": "SAP Business Application Studio",
+    "serviceType": "Local CAP",
+    "metadataFilename": "",
+    "serviceUrl": "http://localhost:4004/odata/v4/fassion-store/",
+    "appName": "fashion_store",
+    "appTitle": "A Fashion store application",
+    "appDescription": "An SAP Fiori application.",
+    "appNamespace": "fashion.store",
+    "ui5Theme": "sap_horizon",
+    "ui5Version": "1.146.0",
+    "enableEslint": true,
+    "enableTypeScript": false,
+    "showMockDataInfo": false,
+    "generatorVersion": "1.22.0",
+    "template": "List Report Page V4",
+    "generatorName": "SAP Fiori Application Generator",
+    "entityRelatedConfig": [
+      {
+        "type": "Main Entity",
+        "value": "Sections"
+      },
+      {
+        "type": "Navigation Entity",
+        "value": "fassion_types"
+      }
+    ],
+    "launchText": "To launch the generated app, start your CAP project:  and navigate to the following location in your browser:\n\nhttp://localhost:4004/fashion_store/webapp/index.html"
+  }
+}

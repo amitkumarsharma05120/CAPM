@@ -1,0 +1,145 @@
+_schema-version: 3.3.0
+ID: fashioncore
+description: A Fassion Store Applcation
+version: 1.0.0
+modules:
+  - name: fashioncore-srv
+    type: nodejs
+    path: gen/srv
+    requires:
+      - name: fashioncore-auth
+      - name: fashioncore-db
+      - name: fashioncore-connectivity
+      - name: fashioncore-destination
+    provides:
+      - name: srv-api
+        properties:
+          srv-url: ${default-url}
+    parameters:
+      buildpack: nodejs_buildpack
+      instances: 1
+    build-parameters:
+      builder: npm-ci
+  - name: fashioncore-db-deployer
+    type: hdb
+    path: db
+    requires:
+      - name: fashioncore-db
+    parameters:
+      buildpack: nodejs_buildpack
+  - name: fashioncore
+    type: approuter.nodejs
+    path: app/router
+    requires:
+      - name: srv-api
+        group: destinations
+        properties:
+          forwardAuthToken: true
+          name: srv-api
+          url: ~{srv-url}
+      - name: fashioncore-auth
+      - name: fashioncore-destination
+      - name: fashioncore-html5-runtime
+    provides:
+      - name: app-api
+        properties:
+          app-protocol: ${protocol}
+          app-uri: ${default-uri}
+    parameters:
+      disk-quota: 256M
+      keep-existing-routes: true
+      memory: 256M
+  - name: fashioncore-app-content
+    type: com.sap.application.content
+    path: .
+    requires:
+      - name: fashioncore-html5-repo-host
+        parameters:
+          content-target: true
+    build-parameters:
+      build-result: resources
+      requires:
+        - artifacts:
+            - fashionstorefashionstore.zip
+          name: fashionstorefashionstore
+          target-path: resources/
+  - name: fashionstorefashionstore
+    type: html5
+    path: app/fashion_store
+    build-parameters:
+      build-result: dist
+      builder: custom
+      commands:
+        - npm install
+        - npm run build:cf
+      supported-platforms: []
+resources:
+  - name: fashioncore-auth
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        oauth2-configuration:
+          credential-types:
+            - binding-secret
+            - x509
+          redirect-uris:
+            - https://*~{app-api/app-uri}/**
+        tenant-mode: dedicated
+        xsappname: fashioncore-${org}-${space}
+      path: ./xs-security.json
+      service: xsuaa
+      service-plan: application
+    requires:
+      - name: app-api
+  - name: fashioncore-db
+    type: com.sap.xs.hdi-container
+    parameters:
+      service: hana
+      service-plan: hdi-shared
+  - name: fashioncore-connectivity
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: connectivity
+      service-plan: lite
+  - name: fashioncore-destination
+    type: org.cloudfoundry.managed-service
+    parameters:
+      config:
+        HTML5Runtime_enabled: true
+        init_data:
+          instance:
+            destinations:
+              - Name: ui5
+                ProxyType: Internet
+                Type: HTTP
+                URL: https://ui5.sap.com
+                Authentication: NoAuthentication
+
+              # 🔥 THIS IS THE MISSING PIECE
+              - Name: html5-apps-repo-rt
+                ServiceInstanceName: fashioncore-html5-runtime
+                ServiceKeyName: html5-apps-repo-key
+                sap.cloud.service: fashionstorefashionstore
+
+            existing_destinations_policy: update
+      service: destination
+      service-plan: lite
+  - name: fashioncore-html5-repo-host
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-host
+  - name: fashioncore-html5-runtime
+    type: org.cloudfoundry.managed-service
+    parameters:
+      service: html5-apps-repo
+      service-plan: app-runtime
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+build-parameters:
+  before-all:
+    - builder: custom
+      commands:
+        - npm ci
+        - npx cds build --production

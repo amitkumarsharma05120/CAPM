@@ -1,0 +1,43 @@
+{
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.ADMIN",
+      "description": "ADMIN"
+    },
+    {
+      "name": "$XSAPPNAME.EMPLPOYEE",
+      "description": "EMPLPOYEE"
+    },
+    {
+      "name": "$XSAPPNAME.EMPLOYEE",
+      "description": "EMPLOYEE"
+    }
+  ],
+  "attributes": [],
+  "role-templates": [
+    {
+      "name": "ADMIN",
+      "description": "generated",
+      "scope-references": [
+        "$XSAPPNAME.ADMIN"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "EMPLPOYEE",
+      "description": "generated",
+      "scope-references": [
+        "$XSAPPNAME.EMPLPOYEE"
+      ],
+      "attribute-references": []
+    },
+    {
+      "name": "EMPLOYEE",
+      "description": "generated",
+      "scope-references": [
+        "$XSAPPNAME.EMPLOYEE"
+      ],
+      "attribute-references": []
+    }
+  ]
+}

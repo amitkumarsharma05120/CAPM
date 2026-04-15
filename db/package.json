@@ -1,0 +1,10 @@
+{
+  "name": "fashioncore-db",
+  "dependencies": {
+    "@sap/hdi-deploy": "^4",
+    "@sap/cds": "^9"
+  },
+  "scripts": {
+    "start": "cds-serve"
+  }
+}

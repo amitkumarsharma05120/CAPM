@@ -1,0 +1,53 @@
+{
+  "name": "fashioncore",
+  "version": "1.0.0",
+  "dependencies": {
+    "@cap-js/hana": "^2",
+    "@sap/cds": "^9",
+    "@sap/xssec": "^4"
+  },
+  "scripts": {
+    "start": "cds-serve",
+    "watch-fashion_store": "cds watch --open fashion.store.fashionstore/index.html?sap-ui-xx-viewCache=false --livereload false",
+    "undeploy": "cf undeploy fashioncore --delete-services --delete-service-keys --delete-service-brokers",
+    "build": "rimraf resources mta_archives && mbt build --mtar archive",
+    "deploy": "cf deploy mta_archives/archive.mtar --retries 1"
+  },
+  "private": true,
+  "cds": {
+    "build": {
+      "tasks": [
+        {
+          "for": "hana",
+          "dest": "../db"
+        },
+        {
+          "for": "nodejs"
+        }
+      ]
+    },
+    "requires": {
+      "db": {
+        "kind": "hana-cloud"
+      },
+      "[production]": {
+        "auth": "xsuaa"
+      }
+    }
+  },
+  "devDependencies": {
+    "@sap/cds-dk": "^9.8.3",
+    "cds-plugin-ui5": "^0.13.0",
+    "rimraf": "^5.0.5",
+    "mbt": "^1.2.29"
+  },
+  "engines": {
+    "node": "20.x"
+  },
+  "workspaces": [
+    "app/*"
+  ],
+  "sapux": [
+    "app/fashion_store"
+  ]
+}
